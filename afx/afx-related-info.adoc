@@ -15,6 +15,7 @@ summary: 以下のリソースを参照して、NetApp AFX の詳細をご確認
 
 * link:https://hwu.netapp.com/["Hardware Universe"]
 * link:https://docs.netapp.com/us-en/ontap-afx/index.html["AFXのドキュメント"]
+* link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["ONTAP 9.20.1 の AFX ストレージシステム向け新機能"]
 * link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["ONTAP 9.19.1 の AFX ストレージシステム向け新機能"]
 * link:https://www.netapp.com/afx/["AFX製品ページ"]
 * link:https://www.netapp.com/blog/afx-scalable-secure-ai-data-infrastructure/["AIを活用した企業の構築：インフラが重要な理由"]

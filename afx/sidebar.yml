@@ -24,6 +24,8 @@ entries:
     url: "/afx/afx-architecture-storage-efficiency.html"
   - title: ONTAP機能サポートの変更
     url: "/afx/afx-architecture-feature-support.html"
+  - title: FabricPool 階層化
+    url: "/afx/afx-architecture-fabricpool.html"
   - title: FlexGroup 管理の改善
     url: "/afx/afx-architecture-flexgroup.html"
   - title: ボリューム移動

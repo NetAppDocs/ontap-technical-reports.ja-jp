@@ -79,7 +79,7 @@ NetApp AFXは、クラスタデータベースのレプリケーション、リ�
 
 * 400GbEのサポート
 * 新しいHA VLAN
-* 詳細については、link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Ciscoスイッチのデータシート"^]をご覧ください。
+* 詳細については、link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Cisco Nexus 9300-GX2 データシート"^]（9332D-GX2Bおよび9364D-GX2A）およびlink:https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html["Cisco N9800シリーズ データシート"^]（9808）を参照してください。
 
 
 *NetApp AFXクラスタスイッチ*
@@ -121,13 +121,18 @@ image:image45.png["イメージ"]
 | 64ポートに対応（ISL適用後、62ポートが使用可能） | Cisco Nexus 9364D-GX2A （2U、64 x 400GbE） 
 
 
-| 64を超えるポート | Cisco Nexus 9808、またはlink:https://hwu.netapp.com["Hardware Universe"^]で指定されているとおり 
+| 64を超えるポート | Cisco Nexus 9808（ONTAP 9.19.1P5以降）、またはlink:https://hwu.netapp.com["Hardware Universe"^]で指定されているとおり 
 |===
+
+NOTE: Cisco Nexus 9808は、ONTAP 9.19.1P5以降でサポートされています。以前のONTAP 9.19.1リリースでサポートされるのは、Cisco Nexus 9332D-GX2Bおよび9364D-GX2Aのみです。
+
 
 
 ==== 32ノードクラスター
 
 32ノードのクラスタ（現在のノード最大数。link:afx-limits.html["最大値と制限値"]を参照）は、シェルフを除いて、AFX 1Kではスイッチあたり32 × 400GbEポートを、AFX 2Kではスイッチあたり96 × 400GbEポート（32 × 3）を消費します。
+
+32ノードのクラスタでは、TLCドライブの場合はノード対シェルフ比が4：1以下（最低8シェルフ）、QLCドライブの場合は2：1以下（最低16シェルフ）である必要があります。以下の表のシェルフ数は、TLCドライブを前提としています。QLCドライブを備えた32ノードAFX 1Kクラスタには、少なくとも64個のスイッチポート（32ノードポートと32シェルフポート）が必要ですが、これはCisco Nexus 9364D-GX2Aで使用可能な62ポートを超過します。
 
 |===
 | スイッチ | AFX 1K（32ノード） | AFX 2K（32ノード） 
@@ -168,9 +173,9 @@ image:image45.png["イメージ"]
 
 NetApp AFX は現在、以下のサイズの NVMe 接続 SSD のみをサポートしています：
 
-* 15.3 TB
-* 30.1 TB
-* 60.6 TB
+* 15.3TB（TLC）
+* 30.6TB（QLC）
+* 61.4TB（QLC）
 
 
 
@@ -178,7 +183,7 @@ NetApp AFX は現在、以下のサイズの NVMe 接続 SSD のみをサポー�
 [[tlc-vs-qlc]]
 === TLCとQLC
 
-NetApp AFXはTLCとQLCの両方のフラッシュタイプを利用できます。15.3TBのドライブはTLCモデルで、30.1TBを超えるドライブはQLCモデルとなります。メディアの種類に関係なく、NVIDIA SuperPod認証の性能基準を満たすことができます。
+NetApp AFXはTLCとQLCの両方のフラッシュタイプを利用できます。15.3TBのドライブはTLCモデルで、30.6TBと61.4TBのドライブはQLCです。AFXクラスタ内ではTLCドライブとQLCドライブを混在させることはできず、ストレージ可用性ゾーン内ではドライブ容量を混在させることもできません。TLCとQLCの構成はどちらも、NVIDIA DGX SuperPODストレージのパフォーマンス要件を満たすことができます。NetAppのテストでは、TLCシェルフを1台または2台、あるいはQLCシェルフを2台搭載したAFX 1K構成は、DGX SuperPODスケーラブルユニット1台の要件を上回りました。検証済みの構成については、link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159595-nva-1184-superpod-gb300-afx-design-guide.pdf["NVA-1184：NetApp AFXストレージシステムとNVIDIA DGX SuperPODおよびNVIDIA DGX GB300システム"^]およびlink:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159592-nva-1185-superpod-b300-afx-design-guide.pdf["NVA-1185：NetApp AFXストレージシステムとNVIDIA DGX SuperPODおよびNVIDIA DGX B300システム"^]を参照してください。
 
 NetApp AFXで使用されるすべてのドライブはパフォーマンス重視のドライブであり、QLCとTLCはどちらも読み取りトラフィックに関してはほぼ同じパフォーマンスを発揮します。QLCはTLCに比べて書き込み性能がやや劣り、書き込み負荷の高いワークロードでは若干ウェアレベリングが顕著になる可能性があります。
 

@@ -20,11 +20,11 @@ summary: NetApp AFX Storage Availability Zoneによって、使い慣れたONTAP
 
 NetApp AFXでは、CLIは統合ONTAP のCLIが提供するものとほぼ同じです。コマンドは大部分が依然としてクラスタレベルで実行されますが、ノードレベルで発行できるコマンドも依然として存在します。依然として、トップレベルのコマンドディレクトリとサブコマンド、およびコマンドのタブ補完機能が利用可能です。さらに、すべてのCLIショートカットが機能します（たとえば、 `-fields`を使用したコンテンツのフィルタリング）。
 
-NetApp AFX CLI における唯一の実際の違いは、追加されたものと削除されたものに関係しています（このドキュメントの "" セクションで説明されています）。機能（アグリゲートや Metrocluster など）が削除された場合、対応する CLI コマンドは使用できなくなります。
+NetApp AFX CLIにおける唯一の本当の違いは、何が追加され、何が削除されたかに関係しています（link:afx-architecture-feature-support.html["ONTAP機能サポートの変更"]で説明されているとおりです）。機能（アグリゲートやMetroClusterなど）が削除されている場合、対応するコマンドは利用できなくなるか、機能しなくなります。たとえば、 `metrocluster`コマンドディレクトリは引き続き表示されますが、そのコマンドはAFXでは機能しません。
 
 さらに、NetApp AFXに新しい機能が追加された場合、新しいコマンドも利用可能になります。例えば、新しいlink:https://www.netapp.com/aide/["NetApp AI Data Engine（AIDE）"^]アドオンは、バックエンドクラスタネットワーク上のNetApp AFXクラスタと直接やり取りします。その結果、 `dcn`および `data-engine`コマンドディレクトリがNetApp AFX CLIに追加されます。
 
-以下は、NetApp AFXクラスタで管理者権限で使用できるトップレベルのコマンドディレクトリを示しています。新しく追加されたコマンドは太字で表示されています。
+以下は、NetApp AFXクラスタにおいて管理者権限で使用できるトップレベルのコマンドディレクトリを示しています。 `data-engine`および `dcn`ディレクトリは、NetApp AFXで新しく追加されました。
 
 [listing]
 ----
@@ -91,7 +91,7 @@ image:image21.png["イメージ"]
 [[rest-apis]]
 == REST API
 
-NetApp AFXは、ONTAP REST API呼び出しの大部分を保持するための協調的な取り組みも行っています。つまり、REST APIベースの自動化ツールスイートを作成している場合、ほとんどのケースで引き続き使用できるはずです。主な例外としては、アグリゲート、Metrocluster、SAN、および一部のパフォーマンスカウンタが挙げられます。完全なREST APIドキュメントは、NetApp AFXクラスタのSystem Managerで\https://clus_mgmt_ip/docs/apiに移動することで確認できます。
+NetApp AFXは、ONTAP REST APIコールの大部分を維持するよう努めています。つまり、REST APIに基づいて自動化ツールスイートを作成している場合、ほとんどのケースでそれらを引き続き使用できるはずです。主な例外には、アグリゲート、MetroCluster、SAN、および一部のパフォーマンスカウンタが含まれます。完全なREST APIドキュメントは、\https://clus_mgmt_ip/docs/api に移動して、NetApp AFXクラスタのSystem Manager内で確認できます。
 
 
 
@@ -100,15 +100,14 @@ NetApp AFXは、ONTAP REST API呼び出しの大部分を保持するための�
 
 NetApp AFXは、次のようなオフボックスONTAP管理ツールに対して一部のサポートを提供します：
 
-* NetApp System Manager
 * NetApp Console
-* Grafana Harvest（25.11.0以降）
+* NetApp Harvest（25.11.0以降）
 * NetApp Trident（25.10以降）
 
 
 NetApp AFX は現在、以下の機能をサポートしていません：
 
-* NetApp ActiveIQ Unified Manager
+* NetApp Active IQ Unified Manager
 
 
 [cols="1,1"]

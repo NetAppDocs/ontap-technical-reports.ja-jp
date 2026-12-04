@@ -36,9 +36,31 @@ NetApp AFXは単一のStorage Availability Zoneで容量を提示します。こ
 
 image:image23.png["イメージ"]
 
+
+
+[[flexgroup-changes-in-ontap-9-20-1]]
+[[flexgroup-9201]]
+== FlexGroupのONTAP 9.20.1での変更点
+
+ONTAP 9.20.1では、FlexGroupプロビジョニングにストレージプロファイルが追加されました。 `-storage-profile`を `volume create`とともに指定して（またはSystem ManagerおよびREST APIのストレージプロファイル設定を使用して）、次の2つのプロファイルのいずれかを選択します：
+
+* *standard* -- 既存のAFXの動作。ONTAPはノードごとに10個の構成要素を作成しますが、各構成要素が推奨最小サイズの100GBを満たすように、小規模なFlexGroupボリュームではその数を減らします。
+* *パフォーマンス* -- ONTAPは常にノードごとに10個の構成要素すべてを作成するため、FlexGroupボリュームは少なくとも100GB × 10 × ノード数である必要があります（たとえば、4ノードクラスタの場合は4TB）。構成要素の数を減らして作成されることはなく、このサイズ未満での作成は失敗します。また、ONTAPは最小スループットの下限値があり上限値のない事前定義されたQoSポリシーグループを割り当てるため、競合が発生した場合でもボリュームが優先されます。このプロファイルは、カスタムQoSポリシーグループと組み合わせることはできません。
+
+
+ONTAP 9.20.1では、ストレージプロファイルは作成時に設定され、その後変更することはできません。
+
+ONTAP 9.20.1では、FlexGroupボリューム上のスナップショットのセットを削除することで再利用されるスペースの量も計算します。 `volume snapshot compute-reclaimable`、System Managerの「再利用可能なスペースの計算」アクション、またはREST APIを使用します。これらは計算を非同期ジョブとして実行します。以下の点に留意してください：
+
+* 結果として得られるのは、指定されたすべてのスナップショットをまとめて削除して解放される容量であり、各スナップショットの個々の値の合計ではありません。
+* 1つのリクエストには最大256個のスナップショットを含めることができ、ボリュームごとに一度に実行される計算は1つだけです。
+* FlexCacheのオリジンボリュームまたはキャッシュボリュームでは、計算はサポートされていません。
+* クラスタ内のすべてのノードでONTAP 9.20.1を実行している必要があります。
+
+
 [cols="1,1"]
 |===
 
 
-| link:afx-architecture-feature-support.html["前：ONTAP機能サポートの変更"] | link:afx-architecture-volume-moves.html["次へ：ボリュームの移動"] 
+| link:afx-architecture-fabricpool.html["前へ：FabricPool階層化"] | link:afx-architecture-volume-moves.html["次へ：ボリュームの移動"] 
 |===

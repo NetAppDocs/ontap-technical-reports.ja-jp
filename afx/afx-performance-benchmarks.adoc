@@ -18,9 +18,15 @@ NFSプロトコルの背景と推奨プラクティスについては、link:htt
 ボリューム作成、LIF管理、クライアントチューニング用のNASベンチマークスクリプトは、link:https://github.com/whyistheinternetbroken/Benchmarking/tree/main/ONTAP["ベンチマーク/ONTAP"^]リポジトリで入手できます。
 
 
+NOTE: このページで参照されているBenchmarkingリポジトリのスクリプトはコミュニティのサンプルであり、NetAppのサポート対象外です。使用前に、非本番環境でレビューとテストを行ってください。
+
+
 
 [[performance-testing-considerations]]
 == パフォーマンス テストに関する考慮事項
+
+
+WARNING: このページの設定は、隔離されたパフォーマンステスト環境向けに設計されています。それらのいくつかはセキュリティを低下させるものであり、スーパーユーザーアクセスを許可するエクスポートルール、UNIXパーミッションの777、診断権限を必要とするコマンドなどが含まれます。セキュリティ要件との整合性を確認せずに、これらの設定を本番システムに適用しないでください。診断権限は、このガイドまたはNetAppサポートの指示がある場合にのみ使用してください。
 
 性能テストは一般的に、特定のワークロードシナリオにおいてシステムが達成できる限界値を明らかにすることを目的としています。ほとんどの場合、ONTAPのデフォルト設定を調整しなくても、ほとんどのワークロードで良好なパフォーマンスが得られますが、場合によっては、システムを最適化するために一部の設定を調整することをお勧めします。
 
@@ -69,7 +75,10 @@ export-policy rule create -policyname [name] -clientmatch [client1],[client2],..
 | v4.1-トランキング | 有効 
 
 
-| tcp-max-transfer-size | 262144 
+| tcp-max-xfer-size | 262144 
+
+
+| chown-mode | 制限なし 
 
 
 | v3-64bit-identifiers | 有効 
@@ -103,6 +112,8 @@ export-policy rule create -policyname [name] -clientmatch [client1],[client2],..
 |===
 *NFSv4 IDドメインは、NFSクライアントで設定されている値と一致していれば、任意の値を指定できます。
 
+読み取りおよび書き込みの委任はデフォルトでは無効になっており、コマンドでは設定されません。
+
 クライアント上の NFSv4 ID ドメインを確認するには：
 
 [listing]
@@ -118,7 +129,7 @@ NOTE: これらのコマンドが機能しない場合は、NFSv4.x を利用す
 以下の CLI コマンドは、内部パフォーマンスベンチマーク実行に使用される NFS サーバ構成を適用します。SSH 経由でクラスターに接続し、この設定を適用するスクリプトは、link:https://github.com/whyistheinternetbroken/Benchmarking/blob/main/ONTAP/NAS/configure-nfs-server.sh["ONTAP/NAS/configure-nfs-server.sh"^] で入手できます。
 
 
-NOTE: RDMAは、ほとんどのワークロードにおいてレイテンシを低減し、スループットを約10～30%向上させます。NFS over RDMAについては、link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["ONTAP NFS over RDMA のドキュメント"^]を参照してください。
+NOTE: NetAppのラボテストでは、RDMAによりほとんどのワークロードでレイテンシが約10～30%短縮され、スループットが向上しました。結果はワークロードと構成によって異なります。NFS over RDMAについては、link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["ONTAP NFS over RDMA のドキュメント"^]を参照してください。
 
 [listing]
 ----
@@ -144,6 +155,9 @@ set advanced; nfs modify -vserver [SVM] -v3 enabled -v4.1 enabled -v4.0 disabled
 ----
 set diag; vol create -vserver [SVM] -volume [name] -size [size] -junction-path [/path] -unix-permissions 777 -files-set-maximum true -maxdir-size 4G -is-large-size-enabled true -snapshot-policy none -autosize-mode grow_shrink -policy [data policy] -snapdir-access false
 ----
+
+NOTE: `-maxdir-size`は以前のリリースでは4Gに設定できますが、デフォルトの320MBを超えるディレクトリ（最大約2500万ファイル）は、大規模ディレクトリをサポートするONTAP 9.20.1以降でサポートされます。大規模ディレクトリのサポートはデフォルトでは無効になっており、SnapMirror SynchronousおよびSVM移行は、これを使用するボリュームではサポートされていません。link:afx-limits.html["最大値と制限値"]を参照してください。
+
 デフォルト設定が変更されました：
 
 * Snapshotポリシー無効
@@ -167,12 +181,14 @@ set diag; vol create -vserver [SVM] -volume [name] -size [size] -junction-path [
 ----
 AFX::> set advanced; vol modify -vserver [SVM] -volume [FlexGroup name] -workflow data
 ----
-ワークロードがFlexGroupボリューム上にホストされているVMwareデータストアの場合は、 `-gdd`オプション（詳細なデータ分散）を無効にしてください。GDDは、AFX上での仮想化に対するNFSコピー オフロードではサポートされていません。link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["AFXで削除された、またはサポートされていないONTAP機能"]を参照してください。
+ワークロードがFlexGroupボリュームでホストされるVMwareデータストアである場合は、Granular Data Distribution（GDD）を無効にしてボリュームを作成します。GDDはAFXではデフォルトで有効になっていますが、仮想化環境でのNFSコピー オフロードではサポートされていません。link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["AFXで削除された、またはサポートされていないONTAP機能"]を参照してください。
 
 [listing]
 ----
-AFX::> set diag; vol modify -vserver [SVM] -volume [FlexGroup name] -granular-data disabled
+AFX::> set diag; vol create -vserver [SVM] -volume [FlexGroup name] -granular-data disabled [other options]
 ----
+既存のボリュームではGDDを無効にすることはできません。GDDが無効になっているボリュームで `volume rebalance start`を実行すると、GDDが有効になります(`basic`）。これも元に戻すことはできません。
+
 
 
 [[why-snapshots-are-disabled]]
@@ -346,12 +362,16 @@ aggr efficiency modify -aggregate data* -cross-volume-background-dedupe false -c
 
 aggr efficiency wise-tsse modify -aggregate data* -enable-workload-informed-tsse false
 ----
+ONTAP 9.19.1以降を実行しているAFXでは、グローバル重複排除はクロスボリュームバックグラウンド重複排除によって実行されるため、 `-cross-volume-background-dedupe`を無効にすると、ストレージ可用性ゾーン全体におけるグローバル重複排除も無効になります。状態を確認するには、 `storage aggregate efficiency global-dedupe show`を実行します。
+
 
 
 [[aggressive-readahead]]
 === 積極的な先読み
 
 積極的な先読みは、特定のワークロード（例えば、連番ファイルなど）の読み取りパフォーマンスを向上させるのに役立ちます。機能構成、注意事項、統計については link:afx-performance.html#aggressive-read-ahead["積極的な先読み"] で説明します。関連項目：link:https://docs.netapp.com/us-en/ontap-afx/administer/additional-ontap-svm.html#cross-file-sequential-read["AFX SVM管理におけるクロスファイルシーケンシャルリード"^]
+
+ONTAP 9.20.1以降、新しいボリュームはデフォルトで適応型クロスファイルシーケンシャル読み取りを使用するため、シーケンシャルファイルアクセスを行うディレクトリのプリフェッチが自動的に調整され、手動での先読み調整は通常不要です。9.20.1へのアップグレード前に作成されたボリュームは、既存の設定を保持します。
 
 [cols="1,1"]
 |===

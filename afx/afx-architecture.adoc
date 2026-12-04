@@ -62,6 +62,7 @@ AFX::> storage availability-zone show
 * link:afx-architecture-raid.html["RAIDの変更"]
 * link:afx-architecture-storage-efficiency.html["Storage Efficiency"]
 * link:afx-architecture-feature-support.html["ONTAP機能サポートの変更"]
+* link:afx-architecture-fabricpool.html["FabricPool 階層化"]
 * link:afx-architecture-flexgroup.html["FlexGroup 管理の改善"]
 * link:afx-architecture-volume-moves.html["ボリューム移動"]
 * link:afx-architecture-cluster-scale.html["クラスター規模"]

@@ -44,7 +44,7 @@ NetApp AFX のネットワーク スタックは、統合 ONTAP と同一です�
 [[security]]
 == セキュリティ
 
-NetApp AFXはONTAPで動作します。つまり、ONTAPと同じセキュリティを使用しているということです。すべての暗号モジュールは同一であるため、認証プロセスが完了すれば、セキュリティ認証も同一になります。NetApp AFXは、統合ONTAPと同じセキュリティ暗号のサポートを活用しています。
+NetApp AFXはONTAPを実行するため、ONTAPと同じセキュリティを使用します。NetApp AFXは、ユニファイドONTAPと同じ暗号化モジュールを使用します。FIPS 140の検証は製品ではなく暗号化モジュールに適用されるため、NetAppアカウントチームに、NetApp AFXの現在の認定ステータスについてお問い合わせください。NetApp AFXは、ユニファイドONTAPと同じセキュリティ暗号のサポートも活用しています。
 
 さらに、NetApp AFXは、unified ONTAPが提供する多くのセキュリティ機能をサポートしています（ただし、これらに限定されません）：
 
@@ -70,7 +70,13 @@ NetApp AFXはONTAPで動作します。つまり、ONTAPと同じセキュリテ
 
 NetApp AFXは、統合型ONTAPと同じスナップショットおよびレプリケーション技術を活用しており、これらの機能の動作方法に大きな変更はありません。実際、AFXは、使い慣れたlink:https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html["ルールと設定"^]を使用して、統合型ONTAPシステムとの間でレプリケーションを行うことができます。
 
-AFXにおけるレプリケーションの唯一の例外は、FlexGroupボリュームを統合されたONTAPシステムにレプリケートする場合です。その場合、デスティネーションの統合されたONTAPシステムは、Advanced Capacity Balancingサポートを提供するために、ONTAP 9.16.1以降を実行している必要があります。
+AFXには、レプリケーションに関して考慮すべき点がいくつかあります：
+
+* Advanced Capacity Balancingをサポートするには、ユニファイドONTAPシステムにレプリケートするFlexGroupボリュームのデスティネーションでONTAP 9.16.1以降を実行している必要があります。
+* SnapMirror active syncは、4ノードAFXクラスタ上のFlexVolボリュームのみをサポートします。
+* SnapMirror同期モードは最大24ノードのAFXクラスタでサポートされていますが、大規模ディレクトリサポートが有効になっているボリュームではサポートされていません。
+* より大規模なクラスタのその他の制限については、link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["32ノード機能の例外"]を参照してください。
+
 
 
 

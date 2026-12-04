@@ -1,0 +1,99 @@
+---
+sidebar: sidebar 
+permalink: afx/afx-architecture-fabricpool.html 
+keywords: netapp afx, fabricpool, tiering, capacity tier, object store, storagegrid, ontap s3 
+summary: NetApp AFX での FabricPool 階層化の仕組み、サポートするリリース、ユニファイド ONTAP との要件と制限の違いについて説明します。 
+---
+= FabricPool 階層化
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/afx/
+
+
+[role="lead"]
+ONTAP 9.19.1P3以降、NetApp AFXは、FabricPoolを使用して非アクティブ（コールド）データをストレージ可用性ゾーンから低コストのオブジェクトストレージ容量階層に階層化することをサポートします。ONTAP 9.19.1GAでは、FabricPoolはテクノロジプレビューとして利用可能でした。
+
+
+
+[[release-support]]
+[[fabricpool-release-support]]
+== リリースのサポート
+
+AFXでのFabricPoolは段階的に提供されました：
+
+* *ONTAP 9.19.1GA*：テクノロジープレビュー版のみ。この機能は明示的に有効化する必要があり、本番環境での使用はサポートされていませんでした。
+* *ONTAP 9.19.1P3以降*：AFXでのFabricPoolの製品サポート。
+* *ONTAP 9.20.1*：FabricPoolはAFXでデフォルトで利用可能であり、別途有効化する手順は不要で、拡張性、パフォーマンス、および安定性の向上が含まれています。FabricPoolには、ONTAP 9.19.1以降が新規インストールされたクラスタが引き続き必要です。オブジェクトストアを設定し、各ボリュームに階層化ポリシーを設定するまで、データは階層化されません。デフォルトの階層化ポリシーは `none`です。
+
+
+
+
+[[how-fabricpool-differs-on-afx]]
+== AFXにおけるFabricPoolの違い
+
+AFX上のFabricPoolは、統合ONTAPと同じコア動作を維持します：階層化は自動かつポリシーベースであり、クライアントに対して透過的です。また、データが階層間を移動する際にもストレージ効率化による削減効果は維持されます。ただし、AFXには物理アグリゲートがなく、ボリュームはデータをコピーせずにノード間を移動するため、FabricPoolのいくつかの側面は動作が異なります。
+
+|===
+| 領域 | ユニファイド ONTAP | NetApp AFX 
+
+
+| オブジェクトストアのスコープ | アグリゲートごとに設定および接続 | クラスター全体に対して一度設定します。クラスターごとにオブジェクトストアの設定が1つ必要です。 
+
+
+| ワークフローのアタッチ | `storage aggregate object-store attach` アグリゲートあたり | `cluster object-store config create`構成を作成し、クラスター全体を一度に接続します 
+
+
+| アタッチ後のデフォルトの階層化ポリシー | 一般的に `snapshot-only` | `none`データを階層化するには、各ボリュームに階層化ポリシーを設定する必要があります。 
+
+
+| サポートされる容量階層 | StorageGRID、ONTAP S3、およびパブリッククラウドプロバイダー | StorageGRIDおよびONTAP S3のみ 
+
+
+| 温度追跡 | アグリゲートブロックごとに、個別の冷却スキャンを実施 | ボリュームブロックごとに、階層化スキャンに冷却を統合 
+
+
+| ボリューム移動 | 移動後、コールドデータはデスティネーションアグリゲートが所有します | ゼロコピーのボリューム移動では、階層化されたオブジェクトは容量階層にそのまま残ります 
+|===
+オブジェクトストアの設定後にボリュームで階層化を有効にするには、階層化ポリシーを設定します：
+
+[listing]
+----
+AFX::> volume modify -vserver <svm> -volume <volume> -tiering-policy <auto|snapshot-only|all>
+----
+階層化された容量は、 `cluster space show`でストレージ可用性ゾーンの容量とともに報告されます。
+
+
+
+[[requirements]]
+[[fabricpool-requirements]]
+== 要件
+
+* AFX上のFabricPoolは、ONTAP 9.19.1以降が新規インストールされたクラスタでのみ設定できます。ONTAP 9.18.1以前からアップグレードされたクラスタは、古いオンディスクブロックフォーマットを使用しているため、FabricPoolを有効にすることはできません。オンディスクフォーマットのアップグレードパスはありません。
+* クラスタ内のすべてのノードで、FabricPool対応リリースを実行している必要があります。FabricPoolは、リリースバージョンが混在するクラスタでは作成できず、以前のリリースを実行しているノードは、FabricPoolが有効になっているクラスタに参加できません。
+* 容量階層は、NetApp StorageGRIDまたはONTAP S3である必要があります。
+
+
+
+
+[[limitations-and-considerations]]
+[[fabricpool-limitations]]
+== 制限事項と考慮事項
+
+* *一方向の構成*：オブジェクトストア構成が作成されると、削除することはできず、クラスタをオブジェクトストアから切り離すこともできません。これは、unified ONTAPと同じデタッチ動作です。
+* *リバート*：FabricPoolが設定されたクラスタを、AFXでのFabricPoolをサポートしていないリリースにリバートすることはできません。
+* *単一オブジェクトストア*：クラスターごとにサポートされるオブジェクトストア構成は1つのみです。FabricPoolミラーおよびMetroClusterはサポートされていません。
+* *パブリッククラウド*：パブリッククラウドのオブジェクトストア（AWS、Azure、Google Cloud）への階層化はサポートされていません。
+* *ボリュームの移動*：容量ティアへの最適化された（コピーベースの）ボリュームの移動はサポートされていません。標準的なゼロコピーボリューム移動はサポートされています。
+* *サポート対象外のFabricPool機能*：オブジェクトのタグ付け、クラウドデータレポート（非アクティブデータレポート）ワークフロー、および容量階層のスペースバランシングはサポートされていません。
+* *容量ティアのスケール*：容量ティアのスペースは、クラスタ内のノード数に応じて拡張されます。小規模なクラスタは、大規模なクラスタよりも最大容量ティアのサイズが小さくなります。
+* *自動化*：ユニファイドONTAPのアグリゲートレベル `storage aggregate object-store`コマンド用に作成されたスクリプトは、AFXでクラスタレベルのオブジェクトストア コマンドを使用するようにアップデートする必要があります。
+
+
+FabricPoolの概念と階層化ポリシーの詳細については、link:https://docs.netapp.com/us-en/ontap/concepts/fabricpool-concept.html["ONTAPのFabricPool"^]を参照してください。
+
+[cols="1,1"]
+|===
+
+
+| link:afx-architecture-feature-support.html["前：ONTAP機能サポートの変更"] | link:afx-architecture-flexgroup.html["次：FlexGroup 管理の改善"] 
+|===

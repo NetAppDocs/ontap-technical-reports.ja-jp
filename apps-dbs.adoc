@@ -14,7 +14,7 @@ summary: これらのテクニカルレポートには、ONTAP上のアプリケ
 
 
 [role="lead"]
-ONTAPは、多くのエンタープライズアプリケーションやデータベーステクノロジのデータ管理とデータ保護の基盤です。次のテクニカルレポートでは、Microsoft SQL Server、MySQL、Oracle、PostgreSQL、SAP HANA、Epicに対するNetAppの推奨プラクティスと実装手順に関するガイダンスを提供します。
+ONTAPは、多くのエンタープライズアプリケーションおよびデータベーステクノロジにおけるデータ管理とデータ保護の基盤です。以下のテクニカルレポートは、Microsoft SQL Server、MySQL、Oracle、PostgreSQL、およびSAP HANA向けのNetAppの推奨プラクティスと実装手順に関するガイダンスを提供します。
 
 
 
@@ -96,6 +96,3 @@ NOTE: このドキュメントは、以前に公開されたテクニカルレ�
 == SAP HANA のサポート
 
 link:https://docs.netapp.com/us-en/netapp-solutions-sap/["ONTAP上のSAP HANAデータベースソリューション"^]SAPソリューションの構成、管理、自動化に関するベストプラクティスについては、NetAppのSAPソリューションページを参照してください。
-
-
-NOTE: 本ドキュメントは、以前に公開されたテクニカルレポート（TR-3923）『NetApp best practices for Epic_』に代わるものです。

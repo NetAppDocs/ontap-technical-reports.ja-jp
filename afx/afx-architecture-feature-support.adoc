@@ -21,19 +21,19 @@ NetApp AFX のハイパフォーマンス NAS とオブジェクト設計によ�
 
 NetApp AFXは、ハイパフォーマンスNASおよびオブジェクトワークロード、特に（ただしこれに限定されない）AIトレーニングおよび推論領域のワークロード向けに設計されています。NetApp AFXの設計により、ONTAPの一部の機能を無効にする決定が行われました。
 
-* ハイパフォーマンス NAS とオブジェクトに焦点を当てているため、ブロック ワークロードは NetApp AFX ソリューションから削除されました。FCP、iSCSI、NVMe のデータ プロトコルはサポートされておらず、ブロック プロトコルを追加する予定もありません。
-* Disaggregated とは de-aggregated と同義であり、アグリゲート（少なくとも物理ストレージ管理の概念として）が削除されたことを意味します。物理アグリゲートを削除すると、ONTAP での容量管理が簡素化されるだけでなく、単一の容量プールを可能にするメカニズムも提供されます。
-* アグリゲートが削除されるということは、アグリゲート固有の機能も削除されることを意味します。たとえば、MetroClusterは、サイトフェイルオーバー機能のために、アグリゲートレベルのミラーリングを活用しています。そのため、MetroClusterもNetApp AFXから削除されます。サイトフェイルオーバー機能は、代わりにONTAP 9.19.1GAで提供される新しいSnapMirror Active-Sync for NAS機能によって提供されます。
-* FabricPoolと呼ばれるコールドデータ階層化機能も、アグリゲート固有であるため、現在NetApp AFXでは利用できません。
+* ハイパフォーマンスNASとオブジェクトに焦点を当てているため、ブロックワークロードはNetApp AFXソリューションから削除されました。FCP、iSCSI、またはNVMeデータプロトコルはサポートされていません。ブロックワークロードには、NetApp ASAまたはユニファイドONTAPシステムを使用してください。
+* ディスアグリゲートはデアグリゲートと同義であり、アグリゲート（少なくとも物理的なストレージ管理の概念として）が削除されたことを意味します。物理アグリゲートの削除は、ONTAPでの容量管理を簡素化するだけでなく、単一の容量プールを可能にするメカニズムも提供します。
+* アグリゲートが削除されるということは、アグリゲート固有の機能も削除されることを意味します。たとえば、MetroClusterはサイトフェイルオーバー機能にアグリゲートレベルのミラーリングを活用しています。そのため、MetroClusterもNetApp AFXから削除されます。サイトフェイルオーバー機能は、代わりにONTAP 9.19.1GAで導入されたNAS向けSnapMirror active syncによって提供されます。AFXでは、NAS向けSnapMirror active syncは4ノードクラスタ上のFlexVolボリュームのみをサポートします。
+* FabricPoolと呼ばれるコールドデータ階層化機能は、アグリゲート固有であったため、当初はNetApp AFXでは利用できませんでした。FabricPoolはAFX向けに再設計され、ONTAP 9.19.1P3（9.19.1GAではテクノロジプレビュー）以降でサポートされていますが、いくつかの制限があります。詳細については、link:afx-architecture-fabricpool.html["FabricPool 階層化"]を参照してください。
 * 新しい容量アーキテクチャにより、NetApp AFXではコピーベースのボリューム移動も不要になりました。詳細については、link:afx-architecture-volume-moves.html#zero-copy-volume-moves["ゼロコピーボリューム移動"]を参照してください。
 * 機能の削除は、一部のCLI/GUI/REST APIの変更も意味するため、サポートされなくなった機能のコマンドやAPI呼び出しもすべて削除されます。
 * ZAPI は現在 NetApp AFX では利用できません。
-* 仮想化向けのNFSコピー オフロード（粒度データ分布のみのFlexGroupボリューム）
+* 仮想化環境でのNFSコピー オフロードは、Granular Data Distribution（GDD）を使用するFlexGroupボリュームではサポートされていません。AFX上のFlexGroupボリュームでは、GDDがデフォルトで有効になっています。
 
 
 [cols="1,1"]
 |===
 
 
-| link:afx-architecture-storage-efficiency.html["前へ：ストレージ効率"] | link:afx-architecture-flexgroup.html["次：FlexGroup 管理の改善"] 
+| link:afx-architecture-storage-efficiency.html["前へ：ストレージ効率"] | link:afx-architecture-fabricpool.html["次：FabricPool階層化"] 
 |===
